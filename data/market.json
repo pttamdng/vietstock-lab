@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04T20:40:07.112313+07:00",
+  "updated_at": "2026-12-05T02:03:12.443409+07:00",
   "source": "CafeF (stocks) + vn-market-data (indices)",
   "index_sources": {
     "VNINDEX": "vn-market-data (DNSE/Vietcap fallback)"
