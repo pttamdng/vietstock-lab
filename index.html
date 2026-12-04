@@ -87,6 +87,21 @@
 }
 @media(max-width:360px){#portfolio .formgrid{grid-template-columns:minmax(0,1fr)}}
 
+
+/* Final mobile portfolio card sizing: the card view is not a wide table */
+@media(max-width:760px){
+ #portfolio .tablewrap{overflow:visible!important}
+ #portfolio table{display:block;width:100%!important;min-width:0!important;max-width:100%!important}
+ #portfolio thead{display:none!important}
+ #portfolio tbody{display:grid;width:100%;min-width:0;grid-template-columns:minmax(0,1fr);gap:9px;padding:8px}
+ #portfolio tr{display:grid;width:100%;min-width:0;max-width:100%;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:8px;row-gap:6px;overflow:hidden}
+ #portfolio td{min-width:0;max-width:100%;padding:2px 0;font-size:12px;overflow-wrap:anywhere}
+ #portfolio td:nth-child(2),#portfolio td:nth-child(3),#portfolio td:nth-child(4){grid-column:auto}
+ #portfolio td:nth-child(2),#portfolio td:nth-child(3),#portfolio td:nth-child(4){white-space:normal}
+ #portfolio td:nth-child(2):before,#portfolio td:nth-child(3):before,#portfolio td:nth-child(4):before{font-size:10px;line-height:1.2}
+ #portfolio td:last-child{grid-column:1/-1}
+}
+
 </style><script>(function(){var m=window.matchMedia('(prefers-color-scheme: dark)');var meta=document.querySelector('meta[name="theme-color"]');function sync(){if(meta)meta.setAttribute('content',m.matches?'#0b1220':'#f3f6fb')}sync();if(m.addEventListener)m.addEventListener('change',sync);else if(m.addListener)m.addListener(sync)})();</script><style id="mobile-first-theme">
 /* VietStock Lab responsive redesign — system light/dark */
 :root{color-scheme:light dark;--bg:#0b1220;--panel:#111c2e;--panel2:#17243a;--line:#293951;--text:#edf3fb;--muted:#95a6bd;--green:#29c58a;--red:#ff667a;--yellow:#f5c65d;--blue:#6ea8fe;--radius:18px;--surface:#101a2a;--surface-2:#0b1423;--nav-bg:rgba(11,18,32,.94);--shadow:0 8px 28px rgba(0,0,0,.16)}
