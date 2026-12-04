@@ -65,6 +65,28 @@
 
 .vni-periods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.vni-periods>div{background:var(--panel-2,var(--card));border:1px solid var(--line);border-radius:12px;padding:10px}.vni-periods b{font-size:13px}.vni-periods p{margin:5px 0 0;font-size:13px;line-height:1.45}.position-signal{display:inline-block;border-radius:7px;padding:3px 7px;font-size:11px;font-weight:700}.position-signal.good{background:rgba(41,197,138,.12);color:var(--green)}.position-signal.bad{background:rgba(255,90,90,.12);color:var(--red)}.position-signal.warn{background:rgba(245,198,93,.14);color:var(--yellow)}.position-signal.neutral{background:var(--line);color:var(--text)}
 @media(max-width:640px){.vni-periods{grid-template-columns:1fr}.analysis-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.tablewrap table{min-width:760px}}
+
+/* Portfolio mobile layout: keep every management card full width */
+#portfolio{width:100%;min-width:0}
+#portfolio>.grid{display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0;align-items:start}
+#portfolio>.grid>.card,#portfolio>.grid>.span6,#portfolio>.grid>.span12{grid-column:1/-1!important;width:100%;max-width:100%;min-width:0}
+#portfolio .tablewrap{width:100%;max-width:100%;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch}
+#portfolio table{min-width:760px}
+#portfolio .formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#portfolio .field{min-width:0}
+#portfolio .field input,#portfolio .field select{width:100%;max-width:100%;min-width:0}
+#portfolio .notice,#portfolio .muted,#portfolio .position-signal{overflow-wrap:anywhere}
+@media(max-width:760px){
+ #portfolio>.grid{grid-template-columns:minmax(0,1fr)!important;gap:10px}
+ #portfolio>.grid>.card{grid-column:1/-1!important}
+ #portfolio .card{padding:12px}
+ #portfolio .formgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #portfolio .field label{font-size:11px;line-height:1.35;min-height:2.7em}
+ #portfolio button{min-height:40px}
+ #portfolio .tablewrap table{min-width:760px}
+}
+@media(max-width:360px){#portfolio .formgrid{grid-template-columns:minmax(0,1fr)}}
+
 </style><script>(function(){var m=window.matchMedia('(prefers-color-scheme: dark)');var meta=document.querySelector('meta[name="theme-color"]');function sync(){if(meta)meta.setAttribute('content',m.matches?'#0b1220':'#f3f6fb')}sync();if(m.addEventListener)m.addEventListener('change',sync);else if(m.addListener)m.addListener(sync)})();</script><style id="mobile-first-theme">
 /* VietStock Lab responsive redesign — system light/dark */
 :root{color-scheme:light dark;--bg:#0b1220;--panel:#111c2e;--panel2:#17243a;--line:#293951;--text:#edf3fb;--muted:#95a6bd;--green:#29c58a;--red:#ff667a;--yellow:#f5c65d;--blue:#6ea8fe;--radius:18px;--surface:#101a2a;--surface-2:#0b1423;--nav-bg:rgba(11,18,32,.94);--shadow:0 8px 28px rgba(0,0,0,.16)}
