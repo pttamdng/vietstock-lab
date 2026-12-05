@@ -231,6 +231,15 @@ table{font-size:12px}th,td{padding:10px 8px}th{background:var(--surface);positio
  #portfolio>.grid>.card:nth-child(3){width:100%!important;max-width:100%!important;min-width:0!important}
 }
 </style>
+<style id="validation-module-style">
+#validation .stocklist{display:grid;gap:8px;margin-top:12px}
+#validation .tablewrap{max-width:100%;overflow-x:auto}
+#validation table{min-width:520px}
+#validation .indicator{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#validation .indicator>div{min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px}
+#validation .indicator b{display:block;margin-top:4px}
+@media(max-width:640px){#validation>.grid{grid-template-columns:minmax(0,1fr)!important}#validation>.grid>.card{grid-column:1/-1!important;min-width:0}#validation .indicator{grid-template-columns:repeat(3,minmax(0,1fr))}#validation .tablewrap table{min-width:520px}}
+</style>
 </head>
 <body>
 <header class="top"><div class="brand"><div class="logo">VL</div><div><h1>VietStock Lab</h1><p>Wyckoff · VSA · Quản trị vị thế</p></div><span class="pill">BẢN THỬ NGHIỆM</span></div></header>
