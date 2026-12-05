@@ -212,7 +212,26 @@ table{font-size:12px}th,td{padding:10px 8px}th{background:var(--surface);positio
 .chart-options label{flex:0 0 auto;padding:5px 8px;border:1px solid var(--line);border-radius:99px;background:var(--panel);font-size:11px}
 @media(max-width:390px){.watchlist-table .stock{grid-template-columns:minmax(0,1fr) 70px 70px 26px;gap:5px}.watchlist-table .watch-price b{font-size:13px}.watchlist-table .watch-change b{font-size:12px}.analysis-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.signal-board{gap:6px}.signal-tile{padding:8px}}
 @media(min-width:700px){.watchlist-table .stock{grid-template-columns:minmax(0,1.2fr) minmax(100px,.8fr) minmax(90px,.7fr) 30px}}
-</style></head>
+</style><style id="portfolio-width-final">
+/* Force holdings list card to match the exact width of the editor/risk cards */
+@media(max-width:760px){
+ #portfolio{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;overflow:hidden!important}
+ #portfolio>.grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%!important;max-width:100%!important;min-width:0!important;gap:10px!important}
+ #portfolio>.grid>.card,
+ #portfolio>.grid>.card.span12,
+ #portfolio>.grid>.card.span6{display:block!important;grid-column:1/-1!important;justify-self:stretch!important;align-self:stretch!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+ #portfolio>.grid>.card:first-child{width:100%!important;max-width:100%!important;min-width:0!important}
+ #portfolio>.grid>.card:first-child>.tablewrap{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;overflow:hidden!important}
+ #portfolio>.grid>.card:first-child table,
+ #portfolio>.grid>.card:first-child tbody{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+ #portfolio>.grid>.card:first-child tbody{padding:0!important}
+ #portfolio>.grid>.card:first-child tr{display:grid!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #portfolio>.grid>.card:first-child td{display:block!important;width:auto!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+ #portfolio>.grid>.card:nth-child(2),
+ #portfolio>.grid>.card:nth-child(3){width:100%!important;max-width:100%!important;min-width:0!important}
+}
+</style>
+</head>
 <body>
 <header class="top"><div class="brand"><div class="logo">VL</div><div><h1>VietStock Lab</h1><p>Wyckoff · VSA · Quản trị vị thế</p></div><span class="pill">BẢN THỬ NGHIỆM</span></div></header>
 <nav class="nav" id="topnav"><button class="active" data-page="dashboard">Tổng quan</button><button data-page="analysis">Phân tích</button><button data-page="portfolio">Danh mục</button><button data-page="data">Dữ liệu</button><button data-page="settings">Cài đặt</button></nav>
