@@ -322,4 +322,38 @@ table{font-size:12px}th,td{padding:10px 8px}th{background:var(--surface);positio
  #portfolio>.grid>.card:first-child tbody tr{grid-template-columns:66px 76px 88px!important;column-gap:8px!important}
 }
 </style>
+<style id="portfolio-grid-single-column-final">
+/* This style is deliberately loaded after every theme stylesheet. */
+#portfolio.page.active,
+#portfolio.page{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+#portfolio.page>.grid{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr)!important;
+ grid-auto-columns:minmax(0,1fr)!important;
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ gap:12px!important;box-sizing:border-box!important;
+}
+#portfolio.page>.grid> .card,
+#portfolio.page>.grid> .card.span12,
+#portfolio.page>.grid> .card.span6{
+ grid-column:1!important;
+ grid-row:auto!important;
+ justify-self:stretch!important;
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ box-sizing:border-box!important;
+}
+#portfolio.page>.grid>.card:first-child>.tablewrap{
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ overflow:hidden!important;box-sizing:border-box!important;
+}
+#portfolio.page>.grid>.card:first-child table,
+#portfolio.page>.grid>.card:first-child tbody{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+#portfolio.page>.grid>.card:first-child tr{
+ grid-template-columns:72px 82px 96px!important;
+ justify-content:start!important;column-gap:12px!important;
+}
+@media(max-width:360px){
+ #portfolio.page>.grid>.card:first-child tr{grid-template-columns:66px 76px 88px!important;column-gap:8px!important}
+}
+</style>
 </body></html>
