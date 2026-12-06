@@ -240,6 +240,7 @@ table{font-size:12px}th,td{padding:10px 8px}th{background:var(--surface);positio
 #validation .indicator b{display:block;margin-top:4px}
 @media(max-width:640px){#validation>.grid{grid-template-columns:minmax(0,1fr)!important}#validation>.grid>.card{grid-column:1/-1!important;min-width:0}#validation .indicator{grid-template-columns:repeat(3,minmax(0,1fr))}#validation .tablewrap table{min-width:520px}}
 </style>
+<style id="strict-tab-isolation">.page:not(.active){display:none!important}#validation.page:not(.active),#portfolio.page:not(.active){display:none!important}#validation.page.active{display:block!important}#portfolio.page.active{display:block!important}</style>
 </head>
 <body>
 <header class="top"><div class="brand"><div class="logo">VL</div><div><h1>VietStock Lab</h1><p>Wyckoff · VSA · Quản trị vị thế</p></div><span class="pill">BẢN THỬ NGHIỆM</span></div></header>
@@ -302,7 +303,7 @@ table{font-size:12px}th,td{padding:10px 8px}th{background:var(--surface);positio
 </main>
 <div class="bottomnav"><button class="active" data-page="dashboard"><span>⌂</span>Tổng quan</button><button data-page="analysis"><span>⌁</span>Phân tích</button><button data-page="portfolio"><span>▤</span>Danh mục</button><button data-page="validation"><span>✓</span>Kiểm chứng</button><button data-page="data"><span>⇧</span>Dữ liệu</button><button data-page="settings"><span>⚙</span>Cài đặt</button></div>
 <div id="toast" style="position:fixed;left:14px;right:14px;bottom:85px;background:#20334d;border:1px solid #446080;padding:12px;border-radius:12px;z-index:20;display:none"></div>
-<script src="app.js?v=18"></script>
+<script src="app.js?v=19"></script>
 <style id="portfolio-metric-columns-tight">
 /* Keep quantity, cost and current price together instead of spreading across the card */
 @media(max-width:760px){
