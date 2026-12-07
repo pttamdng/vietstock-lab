@@ -224,12 +224,25 @@ function validationSnapshotFor(sym,date){
   risk:risk?.ready?{stop:risk.stop,target1:risk.target1,target2:risk.target2,trailingStop:risk.trailingStop}:null};
 }
 function captureValidationSnapshot(){
- pruneValidationSnapshots();const date=localTradingDate(),existing=new Set((state.validationSnapshots||[]).filter(x=>x.date===date).map(x=>x.symbol));
- const symbols=[...new Set(['VNINDEX',...(state.validationSymbols||[])])],records=[];
- for(const sym of symbols){if(existing.has(sym))continue;const row=validationSnapshotFor(sym,date);if(row)records.push(row)}
- if(!records.length)return {saved:0,exists:existing.size>0,missing:symbols.filter(x=>!existing.has(x))};
+ pruneValidationSnapshots();
+ // A snapshot belongs to the latest actual trading-data date, not the phone's calendar date.
+ // This prevents stale Friday candles being captured again on Saturday/Sunday or a later non-trading day.
+ const symbols=[...new Set(['VNINDEX',...(state.validationSymbols||[])])],records=[],existingKeys=new Set();
+ const keyOf=x=>String(x.symbol||'')+'|'+String(x.dataDate||x.date||'');
+ // Clean duplicates created by earlier versions; preserve the earliest saved snapshot for each symbol/data date.
+ state.validationSnapshots=(state.validationSnapshots||[]).filter(x=>{
+  const key=keyOf(x);if(existingKeys.has(key))return false;existingKeys.add(key);return true;
+ });
+ for(const sym of symbols){
+  const m=metrics(sym),last=m?.last;if(!last?.date)continue;
+  const dataDate=String(last.date),key=sym+'|'+dataDate;
+  if(existingKeys.has(key))continue;
+  const row=validationSnapshotFor(sym,dataDate);
+  if(row){records.push(row);existingKeys.add(key)}
+ }
+ if(!records.length){save();return {saved:0,exists:existingKeys.size>0,missing:symbols.filter(sym=>!existingKeys.has(sym+'|'+String(metrics(sym)?.last?.date||'')))}}
  state.validationSnapshots.push(...records);pruneValidationSnapshots();save();
- return {saved:records.length,exists:false,missing:symbols.filter(x=>!existing.has(x)&&!records.some(r=>r.symbol===x))};
+ return {saved:records.length,exists:false,missing:symbols.filter(sym=>!existingKeys.has(sym+'|'+String(metrics(sym)?.last?.date||'')))};
 }
 function maybeAutoCaptureValidation(){
  const d=new Date(),day=d.getDay(),mins=d.getHours()*60+d.getMinutes();
