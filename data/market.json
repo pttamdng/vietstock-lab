@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-09T19:56:37.077318+07:00",
+  "updated_at": "2026-12-10T07:54:11.598213+07:00",
   "source": "CafeF (stocks) + vn-market-data (indices)",
   "index_sources": {
     "VNINDEX": "vn-market-data (DNSE/Vietcap fallback)"
   },
   "timezone": "Asia/Ho_Chi_Minh",
-  "lookback_days": 1073,
+  "lookback_days": 1074,
   "lookback_mode": "full-history-plus-incremental-overlap",
   "refresh_mode": "incremental",
   "refreshed_stocks": [
@@ -23,7 +23,7 @@
     "VIX"
   ],
   "lookback_start": "2024-01-01",
-  "lookback_end": "2026-12-09",
+  "lookback_end": "2026-12-10",
   "stocks": {
     "PC1": [
       {
