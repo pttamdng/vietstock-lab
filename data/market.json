@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-16T11:45:23.969146+07:00",
+  "updated_at": "2026-12-17T02:55:15.922281+07:00",
   "source": "CafeF (stocks) + vn-market-data (indices)",
   "index_sources": {
     "VNINDEX": "vn-market-data (DNSE/Vietcap fallback)"
@@ -6167,6 +6167,18 @@
         "adjusted_close": 17.5,
         "volume": 1325100.0,
         "value": 23.1,
+        "negotiated_volume": 0.0,
+        "negotiated_value": 0.0
+      },
+      {
+        "date": "2026-12-16",
+        "open": 17.5,
+        "high": 17.65,
+        "low": 17.2,
+        "close": 17.45,
+        "adjusted_close": 17.45,
+        "volume": 1242900.0,
+        "value": 21.68,
         "negotiated_volume": 0.0,
         "negotiated_value": 0.0
       }
@@ -13395,6 +13407,18 @@
         "value": 551.98,
         "negotiated_volume": 51000.0,
         "negotiated_value": 2.43
+      },
+      {
+        "date": "2026-12-16",
+        "open": 48.7,
+        "high": 49.0,
+        "low": 47.75,
+        "close": 47.75,
+        "adjusted_close": 47.75,
+        "volume": 7788700.0,
+        "value": 375.84,
+        "negotiated_volume": 0.0,
+        "negotiated_value": 0.0
       }
     ],
     "HPG": [
@@ -20261,6 +20285,18 @@
         "value": 317.98,
         "negotiated_volume": 299500.0,
         "negotiated_value": 6.04
+      },
+      {
+        "date": "2026-12-16",
+        "open": 20.0,
+        "high": 20.1,
+        "low": 19.9,
+        "close": 19.9,
+        "adjusted_close": 19.9,
+        "volume": 11678500.0,
+        "value": 233.67,
+        "negotiated_volume": 650582.0,
+        "negotiated_value": 12.82
       }
     ],
     "HDG": [
@@ -26767,6 +26803,18 @@
         "value": 28.11,
         "negotiated_volume": 0.0,
         "negotiated_value": 0.0
+      },
+      {
+        "date": "2026-12-16",
+        "open": 16.3,
+        "high": 16.8,
+        "low": 16.3,
+        "close": 16.45,
+        "adjusted_close": 16.45,
+        "volume": 1759100.0,
+        "value": 29.13,
+        "negotiated_volume": 0.0,
+        "negotiated_value": 0.0
       }
     ],
     "CMG": [
@@ -32913,6 +32961,18 @@
         "value": 60.05,
         "negotiated_volume": 0.0,
         "negotiated_value": 0.0
+      },
+      {
+        "date": "2026-12-16",
+        "open": 24.6,
+        "high": 25.15,
+        "low": 23.7,
+        "close": 23.7,
+        "adjusted_close": 23.7,
+        "volume": 1583100.0,
+        "value": 39.02,
+        "negotiated_volume": 0.0,
+        "negotiated_value": 0.0
       }
     ],
     "DHC": [
@@ -34521,6 +34581,18 @@
         "adjusted_close": 34.2,
         "volume": 173200.0,
         "value": 5.85,
+        "negotiated_volume": 0.0,
+        "negotiated_value": 0.0
+      },
+      {
+        "date": "2026-12-16",
+        "open": 34.05,
+        "high": 34.4,
+        "low": 34.0,
+        "close": 34.4,
+        "adjusted_close": 34.4,
+        "volume": 93000.0,
+        "value": 3.18,
         "negotiated_volume": 0.0,
         "negotiated_value": 0.0
       }
@@ -37693,6 +37765,18 @@
         "value": 176.69,
         "negotiated_volume": 317000.0,
         "negotiated_value": 3.74
+      },
+      {
+        "date": "2026-12-16",
+        "open": 11.8,
+        "high": 12.3,
+        "low": 11.8,
+        "close": 12.1,
+        "adjusted_close": 12.1,
+        "volume": 37628800.0,
+        "value": 455.95,
+        "negotiated_volume": 0.0,
+        "negotiated_value": 0.0
       }
     ],
     "CTI": [
@@ -44197,6 +44281,18 @@
         "adjusted_close": 17.35,
         "volume": 128700.0,
         "value": 2.22,
+        "negotiated_volume": 0.0,
+        "negotiated_value": 0.0
+      },
+      {
+        "date": "2026-12-16",
+        "open": 17.15,
+        "high": 17.4,
+        "low": 17.15,
+        "close": 17.35,
+        "adjusted_close": 17.35,
+        "volume": 132200.0,
+        "value": 2.29,
         "negotiated_volume": 0.0,
         "negotiated_value": 0.0
       }
@@ -52973,6 +53069,18 @@
         "value": 103.1,
         "negotiated_volume": 1000000.0,
         "negotiated_value": 18.35
+      },
+      {
+        "date": "2026-12-16",
+        "open": 18.35,
+        "high": 18.4,
+        "low": 18.25,
+        "close": 18.25,
+        "adjusted_close": 18.25,
+        "volume": 4984700.0,
+        "value": 91.33,
+        "negotiated_volume": 0.0,
+        "negotiated_value": 0.0
       }
     ],
     "MWG": [
@@ -61747,6 +61855,18 @@
         "value": 155.82,
         "negotiated_volume": 1136300.0,
         "negotiated_value": 83.62
+      },
+      {
+        "date": "2026-12-16",
+        "open": 70.0,
+        "high": 71.4,
+        "low": 69.5,
+        "close": 70.4,
+        "adjusted_close": 70.4,
+        "volume": 2644100.0,
+        "value": 186.58,
+        "negotiated_volume": 160000.0,
+        "negotiated_value": 12.05
       }
     ],
     "CTR": [
@@ -70519,6 +70639,18 @@
         "adjusted_close": 59.0,
         "volume": 241500.0,
         "value": 14.11,
+        "negotiated_volume": 0.0,
+        "negotiated_value": 0.0
+      },
+      {
+        "date": "2026-12-16",
+        "open": 59.0,
+        "high": 59.5,
+        "low": 58.3,
+        "close": 59.3,
+        "adjusted_close": 59.3,
+        "volume": 151000.0,
+        "value": 8.9,
         "negotiated_volume": 0.0,
         "negotiated_value": 0.0
       }
@@ -79295,6 +79427,18 @@
         "value": 27.76,
         "negotiated_volume": 0.0,
         "negotiated_value": 0.0
+      },
+      {
+        "date": "2026-12-16",
+        "open": 37.8,
+        "high": 38.65,
+        "low": 37.4,
+        "close": 38.55,
+        "adjusted_close": 38.55,
+        "volume": 731300.0,
+        "value": 27.98,
+        "negotiated_volume": 0.0,
+        "negotiated_value": 0.0
       }
     ]
   },
@@ -85163,6 +85307,14 @@
         "low": 1652.12,
         "close": 1659.18,
         "volume": 684395200.0
+      },
+      {
+        "date": "2026-12-16",
+        "open": 1651.96,
+        "high": 1666.92,
+        "low": 1647.82,
+        "close": 1657.6,
+        "volume": 553489984.0
       }
     ]
   },
