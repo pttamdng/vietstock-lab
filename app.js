@@ -253,31 +253,83 @@ function validationOutcomes(snap,horizon){
  const rows=(state.candles[snap.symbol]||[]).filter(x=>!x.is_intraday&&x.date>snap.dataDate).sort((a,b)=>a.date.localeCompare(b.date));
  if(rows.length<horizon)return null;
  const window=rows.slice(0,horizon),future=window[horizon-1],high=Math.max(...window.map(x=>+x.high)),low=Math.min(...window.map(x=>+x.low)),ret=(+future.close/snap.price-1)*100,r=snap.risk||{};
- const stop=Number(r.stop),tp1=Number(r.target1),tp2=Number(r.target2);
- return {date:future.date,price:+future.close,ret,high,low,stopHit:Number.isFinite(stop)&&stop>0&&low<=stop,tp1Hit:Number.isFinite(tp1)&&tp1>0&&high>=tp1,tp2Hit:Number.isFinite(tp2)&&tp2>0&&high>=tp2};
+ const stop=Number(r.stop),tp1=Number(r.target1),tp2=Number(r.target2),trail=Number(r.trailingStop);
+ const stopHit=Number.isFinite(stop)&&stop>0&&window.some(x=>+x.low<=stop);
+ const tp1Hit=Number.isFinite(tp1)&&tp1>0&&window.some(x=>+x.high>=tp1);
+ const tp2Hit=Number.isFinite(tp2)&&tp2>0&&window.some(x=>+x.high>=tp2);
+ const trailingHit=Number.isFinite(trail)&&trail>0&&window.some(x=>+x.low<=trail);
+ let firstTouch='NONE';
+ for(const candle of window){
+  const sl=Number.isFinite(stop)&&stop>0&&+candle.low<=stop;
+  const tp=Number.isFinite(tp1)&&tp1>0&&+candle.high>=tp1;
+  if(sl&&tp){firstTouch='AMBIGUOUS';break}
+  if(sl){firstTouch='STOP';break}
+  if(tp){firstTouch='TP1';break}
+ }
+ const indexRows=state.candles.VNINDEX||[],baseIndex=indexRows.find(x=>!x.is_intraday&&x.date===snap.dataDate);
+ const futureIndex=window.map(x=>indexRows.find(v=>!v.is_intraday&&v.date===x.date)).filter(Boolean);
+ const benchmarkReturn=baseIndex&&futureIndex.length===horizon?(+futureIndex[horizon-1].close/+baseIndex.close-1)*100:null;
+ return {date:future.date,price:+future.close,ret,benchmarkReturn,excessReturn:benchmarkReturn==null?null:ret-benchmarkReturn,high,low,
+  mfe:(high/snap.price-1)*100,mae:(low/snap.price-1)*100,stopHit,tp1Hit,tp2Hit,trailingHit,firstTouch};
 }
 function recommendationClass(action){
  const a=String(action||'').toUpperCase();
  if(/MUA|CANH MUA/.test(a))return 'BUY';
  if(/BÁN|BAN|GIẢM|GIAM|THOÁT|CUT/.test(a))return 'SELL';
- if(/GIỮ|GIU|THEO DÕI|THEO DOI|HOLD/.test(a))return 'HOLD';
+ if(/HỒI PHỤC|HOI PHUC/.test(a))return 'WATCH_RECOVERY';
+ if(/TẠO ĐÁY|TAO DAY/.test(a))return 'WATCH_BOTTOM';
+ if(/CHỜ XÁC NHẬN|CHO XAC NHAN/.test(a))return 'WAIT_CONFIRM';
+ if(/RETEST/.test(a))return 'WATCH_RETEST';
+ if(/GIỮ|GIU|HOLD/.test(a))return 'HOLD';
+ if(/THEO DÕI|THEO DOI/.test(a))return 'WATCH';
  return 'OTHER';
+}
+function validationClassLabel(key){
+ return ({BUY:'MUA / CANH MUA',SELL:'BÁN / GIẢM',HOLD:'GIỮ',WAIT_CONFIRM:'CHỜ XÁC NHẬN',WATCH_RECOVERY:'THEO DÕI HỒI PHỤC',WATCH_BOTTOM:'THEO DÕI TẠO ĐÁY',WATCH_RETEST:'THEO DÕI RETEST',WATCH:'THEO DÕI KHÁC',OTHER:'CHƯA PHÂN LOẠI'})[key]||key;
 }
 function renderValidation(){
  const list=$('validationRows'),report=$('validationReport'),status=$('validationStatus');if(!list||!report)return;
  pruneValidationSnapshots();const syms=state.validationSymbols||[],all=state.validationSnapshots||[];
- list.innerHTML=syms.map(sym=>{const ss=all.filter(x=>x.symbol===sym),latest=[...ss].sort((a,b)=>b.date.localeCompare(a.date))[0];return '<div class="stock"><div><b>'+sym+'</b><small>'+ss.length+' bản ghi · '+(latest?'Gần nhất '+latest.date+' · '+fmtPrice(latest.price):'Chưa có bản ghi')+'</small></div><button class="danger" data-validation-remove="'+sym+'">Xóa</button></div>'}).join('')||'<p class="muted tiny">Chưa có mã kiểm chứng. Thêm mã ở phía trên; mã kiểm chứng được tách riêng khỏi danh mục đầu tư.</p>';
+ list.innerHTML=syms.map(sym=>{const ss=all.filter(x=>x.symbol===sym),latest=[...ss].sort((a,b)=>String(b.dataDate||b.date).localeCompare(String(a.dataDate||a.date)))[0];return '<div class="stock"><div><b>'+sym+'</b><small>'+ss.length+' bản ghi · '+(latest?'Gần nhất '+(latest.dataDate||latest.date)+' · '+fmtPrice(latest.price):'Chưa có bản ghi')+'</small></div><button class="danger" data-validation-remove="'+sym+'">Xóa</button></div>'}).join('')||'<p class="muted tiny">Chưa có mã kiểm chứng. Thêm mã ở phía trên; mã kiểm chứng được tách riêng khỏi danh mục đầu tư.</p>';
  list.querySelectorAll('[data-validation-remove]').forEach(b=>b.onclick=()=>{const sym=b.dataset.validationRemove;state.validationSymbols=state.validationSymbols.filter(x=>x!==sym);save();renderValidation();toast('Đã bỏ '+sym+' khỏi danh sách kiểm chứng.')});
- const snaps=all.filter(x=>x.symbol!=='VNINDEX'),horizons=[1,3,5,10,20];
- const stats=horizons.map(h=>{const vals=snaps.map(s=>({s,o:validationOutcomes(s,h)})).filter(z=>z.o),buys=vals.filter(z=>recommendationClass(z.s.recommendation.action)==='BUY'),sells=vals.filter(z=>recommendationClass(z.s.recommendation.action)==='SELL'),holds=vals.filter(z=>recommendationClass(z.s.recommendation.action)==='HOLD'),directional=[...buys,...sells],correct=directional.filter(z=>recommendationClass(z.s.recommendation.action)==='BUY'?z.o.ret>0:z.o.ret<0).length,avg=vals.length?vals.reduce((a,z)=>a+z.o.ret,0)/vals.length:null,stops=vals.filter(z=>z.s.risk?.stop).length,tp1=vals.filter(z=>z.s.risk?.target1).length;return {h,count:vals.length,avg,buyCount:buys.length,buyHit:buys.length?buys.filter(z=>z.o.ret>0).length/buys.length*100:null,sellCount:sells.length,sellHit:sells.length?sells.filter(z=>z.o.ret<0).length/sells.length*100:null,holdCount:holds.length,holdAvg:holds.length?holds.reduce((a,z)=>a+z.o.ret,0)/holds.length:null,holdStable:holds.length?holds.filter(z=>z.o.ret>=-1).length/holds.length*100:null,dirCount:directional.length,dirHit:directional.length?correct/directional.length*100:null,stopCount:stops,stopHit:stops?vals.filter(z=>z.s.risk?.stop&&z.o.stopHit).length/stops*100:null,tp1Count:tp1,tp1Hit:tp1?vals.filter(z=>z.s.risk?.target1&&z.o.tp1Hit).length/tp1*100:null,tp2HitCount:vals.filter(z=>z.s.risk?.target2).length,tp2Hit:vals.some(z=>z.s.risk?.target2)?vals.filter(z=>z.s.risk?.target2&&z.o.tp2Hit).length/vals.filter(z=>z.s.risk?.target2).length*100:null}});
- const total=snaps.length,dates=[...new Set(snaps.map(x=>x.date))].sort();
- const rows=stats.map(z=>'<tr><td>'+z.h+' phiên</td><td>'+z.count+'</td><td>'+(z.avg==null?'—':pct(z.avg))+'</td><td>'+z.buyCount+' · '+(z.buyHit==null?'—':pct(z.buyHit))+'</td><td>'+z.sellCount+' · '+(z.sellHit==null?'—':pct(z.sellHit))+'</td><td>'+z.holdCount+' · '+(z.holdAvg==null?'—':pct(z.holdAvg))+'</td><td>'+(z.holdStable==null?'—':pct(z.holdStable))+'</td><td>'+z.dirCount+' · '+(z.dirHit==null?'—':pct(z.dirHit))+'</td><td>'+(z.stopHit==null?'—':pct(z.stopHit))+'</td><td>'+(z.tp1Hit==null?'—':pct(z.tp1Hit))+'</td><td>'+(z.tp2Hit==null?'—':pct(z.tp2Hit))+'</td></tr>').join('');
- const perSymbol=syms.map(sym=>{const ss=snaps.filter(x=>x.symbol===sym),vals=ss.map(s=>({s,o:validationOutcomes(s,5)})).filter(z=>z.o),buys=vals.filter(z=>recommendationClass(z.s.recommendation.action)==='BUY'),sells=vals.filter(z=>recommendationClass(z.s.recommendation.action)==='SELL'),holds=vals.filter(z=>recommendationClass(z.s.recommendation.action)==='HOLD'),avg=vals.length?vals.reduce((a,z)=>a+z.o.ret,0)/vals.length:null,holdAvg=holds.length?holds.reduce((a,z)=>a+z.o.ret,0)/holds.length:null,holdStable=holds.length?holds.filter(z=>z.o.ret>=-1).length/holds.length*100:null,dir=[...buys,...sells],correct=dir.filter(z=>recommendationClass(z.s.recommendation.action)==='BUY'?z.o.ret>0:z.o.ret<0).length;return '<tr><td>'+sym+'</td><td>'+ss.length+'</td><td>'+vals.length+'</td><td>'+(avg==null?'—':pct(avg))+'</td><td>'+buys.length+'</td><td>'+sells.length+'</td><td>'+holds.length+' · '+(holdAvg==null?'—':pct(holdAvg))+'</td><td>'+(holdStable==null?'—':pct(holdStable))+'</td><td>'+ (dir.length?pct(correct/dir.length*100):'—')+'</td></tr>'}).join('');
- const latest=[...all].filter(x=>x.symbol==='VNINDEX').sort((a,b)=>b.date.localeCompare(a.date))[0];
- report.innerHTML='<div class="between"><b>Báo cáo kiểm chứng toàn diện</b><span class="muted tiny">Tối đa 90 ngày</span></div><div class="indicator" style="margin:10px 0"><div><span class="muted tiny">Bản ghi cổ phiếu</span><b>'+total+'</b></div><div><span class="muted tiny">Số mã riêng</span><b>'+syms.length+'</b></div><div><span class="muted tiny">Ngày có lưu</span><b>'+dates.length+'</b></div></div><div class="tablewrap"><table><thead><tr><th>Sau</th><th>Mẫu đủ hạn</th><th>TB biến động</th><th>Mua · đúng hướng</th><th>Bán · đúng hướng</th><th>Giữ · TB biến động</th><th>Giữ không giảm quá 1%</th><th>Mua/bán · đúng hướng</th><th>Chạm SL</th><th>Chạm TP1</th><th>Chạm TP2</th></tr></thead><tbody>'+rows+'</tbody></table></div><h3 style="margin-top:14px">Đánh giá theo mã (sau 5 phiên)</h3><div class="tablewrap"><table><thead><tr><th>Mã</th><th>Bản ghi</th><th>Đủ hạn</th><th>TB biến động</th><th>Mua</th><th>Bán</th><th>Giữ · TB</th><th>Giữ không giảm quá 1%</th><th>Đúng hướng</th></tr></thead><tbody>'+perSymbol+'</tbody></table></div><p class="muted tiny">Đúng hướng: MUA có giá tăng, BÁN/GIẢM có giá giảm; GIỮ được đánh giá bằng lợi suất trung bình và tỷ lệ không giảm quá 1% (ngưỡng thống kê quy ước, không phải khuyến nghị giao dịch). Chạm SL/TP tính theo biên độ cao/thấp trong kỳ, chưa xét thứ tự chạm trong phiên, phí, thuế hoặc trượt giá. Momentum/RS và Wyckoff/VSA được lưu tại từng snapshot để đối chiếu với diễn biến thực tế; đây là thống kê mô tả, không khẳng định quan hệ nhân quả.</p><div class="notice">VN-Index gần nhất: '+(latest?latest.date+' · '+fmtPrice(latest.price)+' · '+latest.recommendation.action:'Chưa có bản ghi')+'</div>';
- if(status)status.textContent='Lưu cục bộ trên thiết bị này · '+all.length+' bản ghi · mỗi mã/ngày chỉ lưu một lần · tự xóa dữ liệu cũ hơn 90 ngày.';
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const snaps=all.filter(x=>x.symbol!=='VNINDEX'),horizons=[1,3,5,10,20],classes=['BUY','SELL','HOLD','WAIT_CONFIRM','WATCH_RECOVERY','WATCH_BOTTOM','WATCH_RETEST','WATCH','OTHER'];
+ const byHorizon=horizons.map(h=>{
+  const vals=snaps.map(s=>({s,o:validationOutcomes(s,h)})).filter(z=>z.o),avg=vals.length?vals.reduce((a,z)=>a+z.o.ret,0)/vals.length:null;
+  const win=vals.length?vals.filter(z=>z.o.ret>0).length/vals.length*100:null;
+  const excess=vals.filter(z=>z.o.excessReturn!=null),exAvg=excess.length?excess.reduce((a,z)=>a+z.o.excessReturn,0)/excess.length:null;
+  const risk=vals.filter(z=>z.s.risk?.stop),tp=vals.filter(z=>z.s.risk?.target1),trail=vals.filter(z=>z.s.risk?.trailingStop);
+  return {h,vals,avg,win,exAvg,benchmarkN:excess.length,stopN:risk.length,stopPct:risk.length?risk.filter(z=>z.o.stopHit).length/risk.length*100:null,tpN:tp.length,tpPct:tp.length?tp.filter(z=>z.o.tp1Hit).length/tp.length*100:null,trailN:trail.length,trailPct:trail.length?trail.filter(z=>z.o.trailingHit).length/trail.length*100:null,ambiguous:vals.filter(z=>z.o.firstTouch==='AMBIGUOUS').length};
+ });
+ const horizonRows=byHorizon.map(z=>'<tr><td>'+z.h+' phiên</td><td>'+z.vals.length+'</td><td>'+(z.avg==null?'—':pct(z.avg))+'</td><td>'+(z.win==null?'—':pct(z.win))+'</td><td>'+(z.exAvg==null?'—':pct(z.exAvg))+' <small>('+z.benchmarkN+')</small></td><td>'+(z.stopPct==null?'—':pct(z.stopPct))+' <small>('+z.stopN+')</small></td><td>'+(z.tpPct==null?'—':pct(z.tpPct))+' <small>('+z.tpN+')</small></td><td>'+(z.trailPct==null?'—':pct(z.trailPct))+' <small>('+z.trailN+')</small></td><td>'+z.ambiguous+'</td></tr>').join('');
+ const five=byHorizon.find(x=>x.h===5).vals;
+ const categoryRows=classes.map(k=>{
+  const a=five.filter(z=>recommendationClass(z.s.recommendation?.action)===k);if(!a.length)return '';
+  const avg=a.reduce((n,z)=>n+z.o.ret,0)/a.length,win=a.filter(z=>z.o.ret>0).length/a.length*100,ex=a.filter(z=>z.o.excessReturn!=null),exAvg=ex.length?ex.reduce((n,z)=>n+z.o.excessReturn,0)/ex.length:null;
+  const directional=k==='BUY'||k==='SELL',correct=directional?a.filter(z=>k==='BUY'?z.o.ret>0:z.o.ret<0).length/a.length*100:null;
+  return '<tr><td>'+validationClassLabel(k)+'</td><td>'+a.length+'</td><td>'+pct(avg)+'</td><td>'+pct(win)+'</td><td>'+(exAvg==null?'—':pct(exAvg))+'</td><td>'+(correct==null?'Không áp dụng':pct(correct))+'</td></tr>';
+ }).join('');
+ const perSymbol=syms.map(sym=>{
+  const ss=snaps.filter(x=>x.symbol===sym),a=ss.map(s=>({s,o:validationOutcomes(s,5)})).filter(z=>z.o);
+  if(!a.length)return '<tr><td>'+esc(sym)+'</td><td>'+ss.length+'</td><td>0</td><td>—</td><td>—</td><td>—</td></tr>';
+  const avg=a.reduce((n,z)=>n+z.o.ret,0)/a.length,win=a.filter(z=>z.o.ret>0).length/a.length*100,ex=a.filter(z=>z.o.excessReturn!=null),exAvg=ex.length?ex.reduce((n,z)=>n+z.o.excessReturn,0)/ex.length:null;
+  const m20=a.map(z=>Number(z.s.kpi?.momentum20)).filter(Number.isFinite),r20=a.map(z=>Number(z.s.kpi?.relative20)).filter(Number.isFinite);
+  return '<tr><td>'+esc(sym)+'</td><td>'+ss.length+'</td><td>'+a.length+'</td><td>'+pct(avg)+'</td><td>'+pct(win)+'</td><td>'+(exAvg==null?'—':pct(exAvg))+'</td></tr>';
+ }).join('');
+ const factorGroups=[{name:'Momentum 20 & RS 20 đồng thuận dương',test:s=>Number(s.kpi?.momentum20)>0&&Number(s.kpi?.relative20)>0},{name:'Momentum 20 & RS 20 đồng thuận âm',test:s=>Number(s.kpi?.momentum20)<=0&&Number(s.kpi?.relative20)<=0},{name:'Momentum 20 & RS 20 không đồng thuận',test:s=>(Number(s.kpi?.momentum20)>0)!==(Number(s.kpi?.relative20)>0)}];
+ const factorRows=factorGroups.map(g=>{const a=five.filter(z=>g.test(z.s));if(!a.length)return '<tr><td>'+g.name+'</td><td>0</td><td>—</td><td>—</td><td>—</td></tr>';const avg=a.reduce((n,z)=>n+z.o.ret,0)/a.length,win=a.filter(z=>z.o.ret>0).length/a.length*100,ex=a.filter(z=>z.o.excessReturn!=null),exAvg=ex.length?ex.reduce((n,z)=>n+z.o.excessReturn,0)/ex.length:null;return '<tr><td>'+g.name+'</td><td>'+a.length+'</td><td>'+pct(avg)+'</td><td>'+pct(win)+'</td><td>'+(exAvg==null?'—':pct(exAvg))+'</td></tr>'}).join('');
+ const total=snaps.length,dates=[...new Set(snaps.map(x=>x.dataDate||x.date))].sort(),complete5=five.length,latest=[...all].filter(x=>x.symbol==='VNINDEX').sort((a,b)=>String(b.dataDate||b.date).localeCompare(String(a.dataDate||a.date)))[0];
+ const benchmarkCoverage=byHorizon.find(x=>x.h===5).benchmarkN;
+ report.innerHTML='<div class="between"><b>Đánh giá kiểm chứng · 90 ngày</b><span class="muted tiny">Dữ liệu gốc được giữ nguyên</span></div>'+
+ '<div class="indicator" style="margin:10px 0"><div><span class="muted tiny">Bản ghi CP</span><b>'+total+'</b></div><div><span class="muted tiny">Mã riêng</span><b>'+syms.length+'</b></div><div><span class="muted tiny">Ngày dữ liệu</span><b>'+dates.length+'</b></div><div><span class="muted tiny">Mẫu đủ 5 phiên</span><b>'+complete5+'</b></div></div>'+
+ '<h3>Hiệu quả theo thời gian</h3><div class="tablewrap"><table><thead><tr><th>Sau</th><th>Mẫu đủ hạn</th><th>TB giá</th><th>Tỷ lệ tăng</th><th>Vượt VNI · TB</th><th>Chạm SL</th><th>Chạm TP1</th><th>Chạm trailing</th><th>SL/TP cùng phiên</th></tr></thead><tbody>'+horizonRows+'</tbody></table></div>'+
+ '<h3 style="margin-top:14px">Hiệu quả theo loại khuyến nghị · sau 5 phiên</h3><div class="tablewrap"><table><thead><tr><th>Khuyến nghị</th><th>Mẫu</th><th>TB giá</th><th>Tỷ lệ tăng</th><th>Vượt VNI · TB</th><th>Đúng hướng*</th></tr></thead><tbody>'+categoryRows+'</tbody></table></div>'+
+ '<h3 style="margin-top:14px">Momentum & RS · sau 5 phiên</h3><div class="tablewrap"><table><thead><tr><th>Nhóm tín hiệu</th><th>Mẫu</th><th>TB giá</th><th>Tỷ lệ tăng</th><th>Vượt VNI · TB</th></tr></thead><tbody>'+factorRows+'</tbody></table></div>'+
+ '<h3 style="margin-top:14px">Hiệu quả theo mã · sau 5 phiên</h3><div class="tablewrap"><table><thead><tr><th>Mã</th><th>Bản ghi</th><th>Đủ hạn</th><th>TB giá</th><th>Tỷ lệ tăng</th><th>Vượt VNI · TB</th></tr></thead><tbody>'+perSymbol+'</tbody></table></div>'+
+ '<p class="muted tiny">*Đúng hướng chỉ áp dụng cho MUA (giá tăng) và BÁN/GIẢM (giá giảm); GIỮ, THEO DÕI và CHỜ XÁC NHẬN được báo cáo bằng lợi suất và mức vượt VNI, không gán nhãn đúng/sai. Vượt VNI chỉ tính khi có dữ liệu VN-Index cùng ngày gốc và đủ các ngày kết thúc tương ứng ('+benchmarkCoverage+' mẫu ở kỳ 5 phiên). Mẫu theo ngày của cùng một mã có thể chồng lấn, không độc lập. Chạm SL/TP dùng biên độ cao/thấp; nếu SL và TP1 cùng chạm trong một phiên thì đánh dấu chưa xác định thứ tự, không tự giả định kết quả. Chưa tính phí, thuế, trượt giá hoặc quy tắc khớp lệnh.</p>'+
+ '<div class="notice">VN-Index gần nhất: '+(latest?(latest.dataDate||latest.date)+' · '+fmtPrice(latest.price)+' · '+esc(latest.recommendation?.action||''):'Chưa có bản ghi')+'</div>';
+ if(status)status.textContent='Lưu cục bộ trên thiết bị này · '+all.length+' bản ghi · khóa duy nhất theo mã + ngày dữ liệu thị trường · tự xóa dữ liệu cũ hơn 90 ngày.';
 }
-
 function render(){fillAllSelects();renderDashboard();renderAnalysis();if($('portfolio')?.classList.contains('active')){renderPortfolio();$('budget').value=state.settings.budget||'';$('riskPct').value=state.settings.riskPct||2;}renderAlerts();renderLogs();if($('validation')?.classList.contains('active'))renderValidation();$('investorName').value=state.settings.investorName||'';$('vsaSensitivity').value=state.settings.sensitivity||'normal';$('apiEndpoint').value=state.settings.apiEndpoint||'';if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});}
 function fillAllSelects(){['analysisSymbol','candleSymbol','pSymbol','aSymbol'].forEach(id=>fillSelect(id,id==='analysisSymbol'?state.selectedSymbol:undefined));if($('analysisSymbol')&&!state.stocks.some(s=>s.symbol===$('analysisSymbol').value))$('analysisSymbol').value=state.stocks[0]?.symbol||''}
 function classifyWatchSignal(action){const a=String(action||'').toUpperCase();if(a.includes('MUA THĂM DÒ')||a==='MUA')return {kind:'buy',label:'TÍN HIỆU MUA',detail:'Có điểm mua thăm dò; kiểm tra kế hoạch và rủi ro.'};if(a.includes('CANH MUA'))return {kind:'watch',label:'CANH MUA',detail:'Chờ điều chỉnh/retest, chưa mua đuổi.'};if(a.includes('CHỐT DẦN'))return {kind:'risk',label:'CHỐT DẦN',detail:'Rà soát lãi và tỷ trọng.'};if(a.includes('THOÁT')||a.includes('BÁN GIẢM')||a.includes('HẠ TỶ TRỌNG')||a.includes('PHÁ ĐÁY'))return {kind:'risk',label:'CẢNH BÁO BÁN',detail:'Kiểm tra điều kiện vô hiệu luận điểm.'};return null;}
