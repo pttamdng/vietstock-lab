@@ -323,7 +323,31 @@ function renderValidation(){
  const factorRows=factorGroups.map(g=>{const a=five.filter(z=>g.test(z.s));if(!a.length)return '<tr><td>'+g.name+'</td><td>0</td><td>—</td><td>—</td><td>—</td></tr>';const avg=a.reduce((n,z)=>n+z.o.ret,0)/a.length,win=a.filter(z=>z.o.ret>0).length/a.length*100,ex=a.filter(z=>z.o.excessReturn!=null),exAvg=ex.length?ex.reduce((n,z)=>n+z.o.excessReturn,0)/ex.length:null;return '<tr><td>'+g.name+'</td><td>'+a.length+'</td><td>'+pct(avg)+'</td><td>'+pct(win)+'</td><td>'+(exAvg==null?'—':pct(exAvg))+'</td></tr>'}).join('');
  const total=snaps.length,dates=[...new Set(snaps.map(x=>x.dataDate||x.date))].sort(),complete5=five.length,latest=[...all].filter(x=>x.symbol==='VNINDEX').sort((a,b)=>String(b.dataDate||b.date).localeCompare(String(a.dataDate||a.date)))[0];
  const benchmarkCoverage=byHorizon.find(x=>x.h===5).benchmarkN;
- report.innerHTML='<div class="between"><b>Đánh giá kiểm chứng · 90 ngày</b><span class="muted tiny">Dữ liệu gốc được giữ nguyên</span></div>'+
+ const quick=byHorizon.find(x=>x.h===5),qN=quick.vals.length,qAvg=quick.avg,qWin=quick.win,qEx=quick.exAvg;
+ const enough=qN>=20, strong=qN>=50;
+ let verdict='Chưa đủ dữ liệu',verdictTone='warn',verdictText='Cần thêm các phiên ghi nhận và chờ đủ 5 phiên sau mỗi lần ghi. Chưa nên dùng kết quả hiện tại để kết luận App tốt hay kém.';
+ if(enough&&qAvg>0&&qWin>50&&qEx!=null&&qEx>0){verdict=strong?'Có dấu hiệu hiệu quả':'Có tín hiệu tích cực ban đầu';verdictTone='good';verdictText='Các nhận định có kết quả 5 phiên đang cho lợi suất trung bình dương, số lần tăng trên 50% và tốt hơn VN-Index. Đây mới là dấu hiệu ban đầu; cần mẫu lớn hơn và ít chồng lấn hơn để xác nhận.'}
+ else if(enough&&qAvg<0&&qWin<50&&(qEx==null||qEx<0)){verdict='Hiệu quả đang yếu';verdictTone='bad';verdictText='Kết quả 5 phiên hiện nghiêng về bất lợi: lợi suất trung bình âm và số lần tăng dưới 50%. Nên rà soát quy tắc tín hiệu, nhưng chưa vội kết luận khi mẫu còn chồng lấn.'}
+ else if(enough){verdict='Kết quả còn lẫn lộn';verdictTone='warn';verdictText='Một số chỉ số tích cực nhưng chưa đồng thuận. Cần xem App có thực sự vượt VN-Index và kết quả có ổn định qua nhiều giai đoạn hay không.'}
+ const quickRead='<div class="notice '+verdictTone+'" style="margin:12px 0"><b>ĐÁNH GIÁ NHANH: '+verdict+'</b><p style="margin:6px 0 0">'+verdictText+'</p><small>Đánh giá theo kết quả sau 5 phiên · '+qN+' mẫu đủ hạn'+(strong?' · quy mô mẫu tương đối hơn':' · mẫu còn nhỏ')+'.</small></div>'+
+ '<div class="indicator" style="margin:10px 0">'+
+ '<div><span class="muted tiny">Lãi/lỗ bình quân</span><b>'+(qAvg==null?'—':pct(qAvg))+'</b><small class="muted">Một mẫu trung bình tăng/giảm bao nhiêu sau 5 phiên.</small></div>'+
+ '<div><span class="muted tiny">Số lần có lãi</span><b>'+(qWin==null?'—':pct(qWin))+'</b><small class="muted">Tỷ lệ mẫu có giá sau 5 phiên cao hơn giá ghi nhận.</small></div>'+
+ '<div><span class="muted tiny">So với VN-Index</span><b>'+(qEx==null?'—':pct(qEx))+'</b><small class="muted">Dương: tốt hơn chỉ số; âm: kém hơn chỉ số.</small></div></div>'+
+ '<details style="margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:10px"><summary><b>Giải thích các thông số bằng ngôn ngữ đơn giản</b></summary><div class="muted tiny" style="margin-top:8px;display:grid;gap:7px">'+
+ '<div><b>Mẫu đủ hạn:</b> Số lần ghi nhận đã có đủ dữ liệu để nhìn kết quả sau số phiên tương ứng. Không phải số giao dịch thực tế.</div>'+
+ '<div><b>TB giá:</b> Mức tăng/giảm trung bình của cổ phiếu từ ngày App lưu nhận định đến hết kỳ đo.</div>'+
+ '<div><b>Tỷ lệ tăng:</b> Phần trăm số mẫu có giá tăng sau kỳ đo. Không nói lên mỗi lần lãi bao nhiêu.</div>'+
+ '<div><b>Vượt VNI · TB:</b> Cổ phiếu tốt hơn hay kém hơn VN-Index trung bình bao nhiêu điểm phần trăm. Dương là tốt hơn chỉ số.</div>'+
+ '<div><b>Chạm SL:</b> Giá thấp nhất trong kỳ đã chạm mức dừng lỗ mà App đề xuất. Đây là dấu hiệu rủi ro, không khẳng định lệnh đã khớp.</div>'+
+ '<div><b>Chạm TP1:</b> Giá cao nhất trong kỳ đã chạm mục tiêu chốt lời đầu tiên. Không đồng nghĩa nhà đầu tư chắc chắn đã chốt được ở giá đó.</div>'+
+ '<div><b>Chạm trailing:</b> Giá đã chạm ngưỡng dừng lỗ di động. Dùng để xem mức bảo vệ lãi/rủi ro có hợp lý không.</div>'+
+ '<div><b>SL/TP cùng phiên:</b> Trong cùng một ngày, giá cao nhất chạm TP1 và giá thấp nhất chạm SL. Dữ liệu ngày không cho biết mức nào xảy ra trước nên App không tự đoán.</div>'+
+ '<div><b>Momentum:</b> Cho biết giá cổ phiếu đang tăng hay giảm trong khoảng thời gian đo.</div>'+
+ '<div><b>RS:</b> So sánh sức mạnh cổ phiếu với VN-Index. RS dương nghĩa là cổ phiếu khỏe hơn chỉ số trong cùng kỳ.</div>'+
+ '<div><b>Wyckoff/VSA:</b> Nhãn hành vi giá và khối lượng như Spring, SOS, SOW. Đây là tín hiệu cần xác nhận, không phải dự báo chắc chắn.</div>'+
+ '<div><b>Lưu ý:</b> Các lần ghi nhận của cùng một mã có thể chồng lấn; phí, thuế, trượt giá và khả năng khớp lệnh chưa được tính.</div></div></details>';
+ report.innerHTML=quickRead+'<div class="between"><b>Đánh giá kiểm chứng · 90 ngày</b><span class="muted tiny">Dữ liệu gốc được giữ nguyên</span></div>'+
  '<div class="indicator" style="margin:10px 0"><div><span class="muted tiny">Bản ghi CP</span><b>'+total+'</b></div><div><span class="muted tiny">Mã riêng</span><b>'+syms.length+'</b></div><div><span class="muted tiny">Ngày dữ liệu</span><b>'+dates.length+'</b></div><div><span class="muted tiny">Mẫu đủ 5 phiên</span><b>'+complete5+'</b></div></div>'+
  '<h3>Hiệu quả theo thời gian</h3><div class="tablewrap"><table><thead><tr><th>Sau</th><th>Mẫu đủ hạn</th><th>TB giá</th><th>Tỷ lệ tăng</th><th>Vượt VNI · TB</th><th>Chạm SL</th><th>Chạm TP1</th><th>Chạm trailing</th><th>SL/TP cùng phiên</th></tr></thead><tbody>'+horizonRows+'</tbody></table></div>'+
  '<h3 style="margin-top:14px">Hiệu quả theo loại khuyến nghị · sau 5 phiên</h3><div class="tablewrap"><table><thead><tr><th>Khuyến nghị</th><th>Mẫu</th><th>TB giá</th><th>Tỷ lệ tăng</th><th>Vượt VNI · TB</th><th>Đúng hướng*</th></tr></thead><tbody>'+categoryRows+'</tbody></table></div>'+
