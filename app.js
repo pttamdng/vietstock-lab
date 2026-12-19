@@ -250,7 +250,7 @@ function maybeAutoCaptureValidation(){
  captureValidationSnapshot();
 }
 function validationOutcomes(snap,horizon){
- const rows=(state.candles[snap.symbol]||[]).filter(x=>!x.is_intraday&&x.date>snap.dataDate).sort((a,b)=>a.date.localeCompare(b.date));
+ const rows=candles(snap.symbol).filter(x=>!x.is_intraday&&x.date>snap.dataDate&&Number.isFinite(+x.close)&&+x.close>0).sort((a,b)=>a.date.localeCompare(b.date));
  if(rows.length<horizon)return null;
  const window=rows.slice(0,horizon),future=window[horizon-1],high=Math.max(...window.map(x=>+x.high)),low=Math.min(...window.map(x=>+x.low)),ret=(+future.close/snap.price-1)*100,r=snap.risk||{};
  const stop=Number(r.stop),tp1=Number(r.target1),tp2=Number(r.target2),trail=Number(r.trailingStop);
@@ -266,7 +266,7 @@ function validationOutcomes(snap,horizon){
   if(sl){firstTouch='STOP';break}
   if(tp){firstTouch='TP1';break}
  }
- const indexRows=state.candles.VNINDEX||[],baseIndex=indexRows.find(x=>!x.is_intraday&&x.date===snap.dataDate);
+ const indexRows=candles('VNINDEX'),baseIndex=indexRows.find(x=>!x.is_intraday&&x.date===snap.dataDate&&Number.isFinite(+x.close)&&+x.close>0);
  const futureIndex=window.map(x=>indexRows.find(v=>!v.is_intraday&&v.date===x.date)).filter(Boolean);
  const benchmarkReturn=baseIndex&&futureIndex.length===horizon?(+futureIndex[horizon-1].close/+baseIndex.close-1)*100:null;
  return {date:future.date,price:+future.close,ret,benchmarkReturn,excessReturn:benchmarkReturn==null?null:ret-benchmarkReturn,high,low,
@@ -316,9 +316,9 @@ function renderValidation(){
   const m20=a.map(z=>Number(z.s.kpi?.momentum20)).filter(Number.isFinite),r20=a.map(z=>Number(z.s.kpi?.relative20)).filter(Number.isFinite);
   return '<tr><td>'+esc(sym)+'</td><td>'+ss.length+'</td><td>'+a.length+'</td><td>'+pct(avg)+'</td><td>'+pct(win)+'</td><td>'+(exAvg==null?'—':pct(exAvg))+'</td></tr>';
  }).join('');
- const factorGroups=[{name:'Momentum 20 & RS 20 đồng thuận dương',test:s=>Number(s.kpi?.momentum20)>0&&Number(s.kpi?.relative20)>0},{name:'Momentum 20 & RS 20 đồng thuận âm',test:s=>Number(s.kpi?.momentum20)<=0&&Number(s.kpi?.relative20)<=0},{name:'Momentum 20 & RS 20 không đồng thuận',test:s=>(Number(s.kpi?.momentum20)>0)!==(Number(s.kpi?.relative20)>0)}];
+ const factorGroups=[{name:'Momentum 20 & RS 20 đồng thuận dương',test:s=>Number.isFinite(Number(s.kpi?.momentum20))&&Number.isFinite(Number(s.kpi?.relative20))&&Number(s.kpi.momentum20)>0&&Number(s.kpi.relative20)>0},{name:'Momentum 20 & RS 20 đồng thuận âm',test:s=>Number.isFinite(Number(s.kpi?.momentum20))&&Number.isFinite(Number(s.kpi?.relative20))&&Number(s.kpi.momentum20)<=0&&Number(s.kpi.relative20)<=0},{name:'Momentum 20 & RS 20 không đồng thuận',test:s=>Number.isFinite(Number(s.kpi?.momentum20))&&Number.isFinite(Number(s.kpi?.relative20))&&((Number(s.kpi.momentum20)>0)!==(Number(s.kpi.relative20)>0))},{name:'Thiếu dữ liệu Momentum hoặc RS',test:s=>s.kpi?.momentum20==null||s.kpi?.relative20==null||!Number.isFinite(Number(s.kpi.momentum20))||!Number.isFinite(Number(s.kpi.relative20))}];
  const signalMap=new Map();
- five.forEach(z=>(z.s.analysis?.signals||[]).forEach(sig=>{const name=String(sig||'').trim();if(!name)return;if(!signalMap.has(name))signalMap.set(name,[]);signalMap.get(name).push(z)}));
+ five.forEach(z=>(z.s.analysis?.signals||[]).forEach(sig=>{const name=String(sig||'').trim();if(!name||!/(\\bSPRING\\b|\\bSOS\\b|\\bSOW\\b|\\bUTAD?\\b|\\bUPTHRUST\\b|\\bLPSY?\\b|\\bTEST\\b|ABSORPTION|NO DEMAND|NO SUPPLY|CLIMAX|SHAKE.?OUT|RŨ BỎ|RUI BO)/i.test(name))return;if(!signalMap.has(name))signalMap.set(name,[]);signalMap.get(name).push(z)}));
  const signalRows=[...signalMap.entries()].sort((a,b)=>b[1].length-a[1].length).slice(0,12).map(([name,a])=>{const avg=a.reduce((n,z)=>n+z.o.ret,0)/a.length,win=a.filter(z=>z.o.ret>0).length/a.length*100,ex=a.filter(z=>z.o.excessReturn!=null),exAvg=ex.length?ex.reduce((n,z)=>n+z.o.excessReturn,0)/ex.length:null;return '<tr><td>'+esc(name)+'</td><td>'+a.length+'</td><td>'+pct(avg)+'</td><td>'+pct(win)+'</td><td>'+(exAvg==null?'—':pct(exAvg))+'</td></tr>'}).join('')||'<tr><td colspan="5">Chưa có tín hiệu Wyckoff/VSA đủ dữ liệu để thống kê.</td></tr>';
  const factorRows=factorGroups.map(g=>{const a=five.filter(z=>g.test(z.s));if(!a.length)return '<tr><td>'+g.name+'</td><td>0</td><td>—</td><td>—</td><td>—</td></tr>';const avg=a.reduce((n,z)=>n+z.o.ret,0)/a.length,win=a.filter(z=>z.o.ret>0).length/a.length*100,ex=a.filter(z=>z.o.excessReturn!=null),exAvg=ex.length?ex.reduce((n,z)=>n+z.o.excessReturn,0)/ex.length:null;return '<tr><td>'+g.name+'</td><td>'+a.length+'</td><td>'+pct(avg)+'</td><td>'+pct(win)+'</td><td>'+(exAvg==null?'—':pct(exAvg))+'</td></tr>'}).join('');
  const total=snaps.length,dates=[...new Set(snaps.map(x=>x.dataDate||x.date))].sort(),complete5=five.length,latest=[...all].filter(x=>x.symbol==='VNINDEX').sort((a,b)=>String(b.dataDate||b.date).localeCompare(String(a.dataDate||a.date)))[0];
@@ -328,7 +328,7 @@ function renderValidation(){
  '<h3>Hiệu quả theo thời gian</h3><div class="tablewrap"><table><thead><tr><th>Sau</th><th>Mẫu đủ hạn</th><th>TB giá</th><th>Tỷ lệ tăng</th><th>Vượt VNI · TB</th><th>Chạm SL</th><th>Chạm TP1</th><th>Chạm trailing</th><th>SL/TP cùng phiên</th></tr></thead><tbody>'+horizonRows+'</tbody></table></div>'+
  '<h3 style="margin-top:14px">Hiệu quả theo loại khuyến nghị · sau 5 phiên</h3><div class="tablewrap"><table><thead><tr><th>Khuyến nghị</th><th>Mẫu</th><th>TB giá</th><th>Tỷ lệ tăng</th><th>Vượt VNI · TB</th><th>Đúng hướng*</th></tr></thead><tbody>'+categoryRows+'</tbody></table></div>'+
  '<h3 style="margin-top:14px">Momentum & RS · sau 5 phiên</h3><div class="tablewrap"><table><thead><tr><th>Nhóm tín hiệu</th><th>Mẫu</th><th>TB giá</th><th>Tỷ lệ tăng</th><th>Vượt VNI · TB</th></tr></thead><tbody>'+factorRows+'</tbody></table></div>'+
- '<h3 style="margin-top:14px">Wyckoff/VSA · sau 5 phiên</h3><div class="tablewrap"><table><thead><tr><th>Tín hiệu đã lưu</th><th>Mẫu</th><th>TB giá</th><th>Tỷ lệ tăng</th><th>Vượt VNI · TB</th></tr></thead><tbody>'+signalRows+'</tbody></table></div>'+
+ '<h3 style="margin-top:14px">Tín hiệu Wyckoff/VSA cụ thể · sau 5 phiên</h3><div class="tablewrap"><table><thead><tr><th>Tín hiệu đã lưu</th><th>Mẫu</th><th>TB giá</th><th>Tỷ lệ tăng</th><th>Vượt VNI · TB</th></tr></thead><tbody>'+signalRows+'</tbody></table></div>'+
  '<h3 style="margin-top:14px">Hiệu quả theo mã · sau 5 phiên</h3><div class="tablewrap"><table><thead><tr><th>Mã</th><th>Bản ghi</th><th>Đủ hạn</th><th>TB giá</th><th>Tỷ lệ tăng</th><th>Vượt VNI · TB</th></tr></thead><tbody>'+perSymbol+'</tbody></table></div>'+
  '<p class="muted tiny">*Đúng hướng chỉ áp dụng cho MUA (giá tăng) và BÁN/GIẢM (giá giảm); GIỮ, THEO DÕI và CHỜ XÁC NHẬN được báo cáo bằng lợi suất và mức vượt VNI, không gán nhãn đúng/sai. Vượt VNI chỉ tính khi có dữ liệu VN-Index cùng ngày gốc và đủ các ngày kết thúc tương ứng ('+benchmarkCoverage+' mẫu ở kỳ 5 phiên). Mẫu theo ngày của cùng một mã có thể chồng lấn, không độc lập. Chạm SL/TP dùng biên độ cao/thấp; nếu SL và TP1 cùng chạm trong một phiên thì đánh dấu chưa xác định thứ tự, không tự giả định kết quả. Chưa tính phí, thuế, trượt giá hoặc quy tắc khớp lệnh.</p>'+
  '<div class="notice">VN-Index gần nhất: '+(latest?(latest.dataDate||latest.date)+' · '+fmtPrice(latest.price)+' · '+esc(latest.recommendation?.action||''):'Chưa có bản ghi')+'</div>';
