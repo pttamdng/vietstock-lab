@@ -160,7 +160,68 @@ def fetch_history(symbol, exchange, start_date, end_date):
                 continue
             seen_dates.add(date_key)
 
-            # Keep raw OHLC for candle/VSA analysis. CafeF's GiaDieuChinh is
+            def adjustment_factor(row):
+    """CafeF adjusted-close/raw-close ratio; changes can reveal corporate actions."""
+    raw = as_float((row or {}).get("close"))
+    adjusted = as_float((row or {}).get("adjusted_close"))
+    if raw is None or adjusted is None or raw <= 0 or adjusted <= 0:
+        return None
+    return adjusted / raw
+
+
+def needs_full_rebase(previous_rows, fresh_rows, factor_tolerance=0.005, gap_threshold=0.08):
+    """Detect a new adjustment basis or a large ex-rights-like price gap."""
+    old = next((r for r in reversed(previous_rows or []) if r.get("date")), None)
+    new = next((r for r in reversed(fresh_rows or []) if r.get("date")), None)
+    if not old or not new:
+        return False, "no comparable latest candle"
+    # Check adjacent sessions inside the fresh overlap too. This catches an
+    # ex-rights boundary even when the current snapshot already contains the
+    # event-day candle (so comparing only old-latest vs new-latest would miss it).
+    for label, series in (("stored", previous_rows or []), ("fresh", fresh_rows or [])):
+        tail = [r for r in series if r.get("date")][-15:]
+        for left, right in zip(tail, tail[1:]):
+            left_factor, right_factor = adjustment_factor(left), adjustment_factor(right)
+            if left_factor is None or right_factor is None:
+                continue
+            relative_change = abs(right_factor / left_factor - 1)
+            if relative_change >= factor_tolerance:
+                return True, (
+                    f"{label} adjustment factor step on {right.get('date')}: "
+                    f"{left_factor:.6f} -> {right_factor:.6f}"
+                )
+    old_factor, new_factor = adjustment_factor(old), adjustment_factor(new)
+    if old_factor is not None and new_factor is not None:
+        relative_change = abs(new_factor / old_factor - 1)
+        if relative_change >= factor_tolerance:
+            return True, f"adjustment factor changed {old_factor:.6f} -> {new_factor:.6f}"
+    old_close, new_close = as_float(old.get("close")), as_float(new.get("close"))
+    if old_close and new_close and old_close > 0:
+        gap = abs(new_close / old_close - 1)
+        if gap >= gap_threshold:
+            return True, f"raw close gap {gap:.2%} may indicate a corporate action"
+    return False, "no adjustment-basis change detected"
+
+
+def fetch_full_history(symbol, exchange, start_date, end_date):
+    """Re-download the entire retained history after an adjustment-basis change."""
+    rows_by_date = {}
+    window_start = start_date
+    while window_start <= end_date:
+        window_end = min(window_start + timedelta(days=364), end_date)
+        rows = fetch_history(symbol, exchange, window_start, window_end)
+        for row in rows:
+            rows_by_date[row["date"]] = row
+        print(f"{symbol}: full rebase window {window_start}..{window_end}: {len(rows)} rows")
+        window_start = window_end + timedelta(days=1)
+        time.sleep(0.2)
+    result = [rows_by_date[key] for key in sorted(rows_by_date)]
+    if not result:
+        raise RuntimeError(f"Full-history rebase returned no rows for {symbol}")
+    return result
+
+
+# Keep raw OHLC for candle/VSA analysis. CafeF's GiaDieuChinh is
             # retained separately and is not substituted for the traded close.
             row = {
                 "date": date_key,
@@ -310,6 +371,7 @@ def main():
     indices = dict(previous_indices)
     errors = []
     refreshed_stocks = set()
+    full_rebased_stocks = set()
 
     symbols = [str(item).strip().upper() for item in config.get("stocks", []) if str(item).strip()]
     if not symbols:
@@ -361,14 +423,19 @@ def main():
                     )
                 time.sleep(0.15)
             fresh_rows = [rows_by_date[key] for key in sorted(rows_by_date)]
-            merged_rows = merge_rows(old_rows, fresh_rows)
+            rebase, rebase_reason = needs_full_rebase(old_rows, fresh_rows)
+            if rebase:
+                print(f"{symbol}: corporate-action/adjustment change detected ({rebase_reason}); rebuilding full adjusted history")
+                merged_rows = fetch_full_history(symbol, exchange, start_date, end_date)
+            else:
+                merged_rows = merge_rows(old_rows, fresh_rows)
             if not merged_rows:
                 raise RuntimeError(f"Không có dữ liệu cũ hoặc mới cho {symbol}")
             print(
                 f"SUCCESS {symbol}: +{len(fresh_rows)} fetched, {len(merged_rows)} total; "
                 f"elapsed={time.perf_counter()-symbol_started:.1f}s"
             )
-            return symbol, merged_rows, len(fresh_rows), None, time.perf_counter() - symbol_started
+            return symbol, merged_rows, len(fresh_rows), None, time.perf_counter() - symbol_started, rebase
         except (HTTPError, URLError, TimeoutError, OSError, ValueError, RuntimeError) as error:
             return symbol, None, 0, f"{type(error).__name__}: {error}", time.perf_counter() - symbol_started
 
@@ -381,9 +448,9 @@ def main():
         for future in as_completed(futures):
             symbol = futures[future]
             try:
-                result_symbol, rows, fetched_count, error, elapsed = future.result()
+                result_symbol, rows, fetched_count, error, elapsed, was_rebased = future.result()
             except Exception as error:
-                result_symbol, rows, fetched_count, elapsed = symbol, None, 0, 0.0
+                result_symbol, rows, fetched_count, elapsed, was_rebased = symbol, None, 0, 0.0, False
                 error = f"{type(error).__name__}: {error}"
             if error:
                 message = f"{result_symbol}: {error}"
@@ -395,6 +462,8 @@ def main():
             elif rows:
                 stocks[result_symbol] = rows
                 refreshed_stocks.add(result_symbol)
+                if was_rebased:
+                    full_rebased_stocks.add(result_symbol)
 
     if not refreshed_stocks:
         print("ERROR: no configured stock was refreshed successfully; refusing to mark this run as successful.")
@@ -458,8 +527,9 @@ def main():
         "timezone": "Asia/Ho_Chi_Minh",
         "lookback_days": (end_date - start_date).days,
         "lookback_mode": "full-history-plus-incremental-overlap",
-        "refresh_mode": "incremental",
+        "refresh_mode": "full-rebase" if full_rebased_stocks else "incremental",
         "refreshed_stocks": sorted(refreshed_stocks),
+        "full_rebased_stocks": sorted(full_rebased_stocks),
         "lookback_start": start_date.isoformat(),
         "lookback_end": end_date.isoformat(),
         "stocks": stocks,
