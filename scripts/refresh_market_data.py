@@ -160,7 +160,39 @@ def fetch_history(symbol, exchange, start_date, end_date):
                 continue
             seen_dates.add(date_key)
 
-            def adjustment_factor(row):
+            # Keep raw OHLC for traded-price display; adjusted close is separate.
+            row = {
+                "date": date_key,
+                "open": as_float(item.get("GiaMoCua")),
+                "high": as_float(item.get("GiaCaoNhat")),
+                "low": as_float(item.get("GiaThapNhat")),
+                "close": as_float(item.get("GiaDongCua")),
+                "adjusted_close": as_float(item.get("GiaDieuChinh")),
+                "volume": as_float(item.get("KhoiLuongKhopLenh")),
+                "value": as_float(item.get("GiaTriKhopLenh")),
+                "negotiated_volume": as_float(item.get("KLThoaThuan")),
+                "negotiated_value": as_float(item.get("GtThoaThuan")),
+            }
+            if all(row[key] is not None for key in ("open", "high", "low", "close", "volume")):
+                all_rows.append(row)
+
+        print(
+            f"{symbol}: page {page}, received={len(rows)}, "
+            f"valid_total={len(all_rows)}"
+        )
+        if total_count is not None and page * PAGE_SIZE >= total_count:
+            break
+        if len(rows) < PAGE_SIZE:
+            break
+        time.sleep(0.5)
+
+    all_rows.sort(key=lambda row: row["date"])
+    if not all_rows:
+        raise RuntimeError(f"CafeF không trả về nến OHLCV hợp lệ cho {symbol}")
+    return all_rows
+
+
+def adjustment_factor(row):
     """CafeF adjusted-close/raw-close ratio; changes can reveal corporate actions."""
     raw = as_float((row or {}).get("close"))
     adjusted = as_float((row or {}).get("adjusted_close"))
@@ -175,9 +207,6 @@ def needs_full_rebase(previous_rows, fresh_rows, factor_tolerance=0.005, gap_thr
     new = next((r for r in reversed(fresh_rows or []) if r.get("date")), None)
     if not old or not new:
         return False, "no comparable latest candle"
-    # Check adjacent sessions inside the fresh overlap too. This catches an
-    # ex-rights boundary even when the current snapshot already contains the
-    # event-day candle (so comparing only old-latest vs new-latest would miss it).
     for label, series in (("stored", previous_rows or []), ("fresh", fresh_rows or [])):
         tail = [r for r in series if r.get("date")][-15:]
         for left, right in zip(tail, tail[1:]):
@@ -202,7 +231,6 @@ def needs_full_rebase(previous_rows, fresh_rows, factor_tolerance=0.005, gap_thr
             return True, f"raw close gap {gap:.2%} may indicate a corporate action"
     return False, "no adjustment-basis change detected"
 
-
 def fetch_full_history(symbol, exchange, start_date, end_date):
     """Re-download the entire retained history after an adjustment-basis change."""
     rows_by_date = {}
@@ -219,42 +247,6 @@ def fetch_full_history(symbol, exchange, start_date, end_date):
     if not result:
         raise RuntimeError(f"Full-history rebase returned no rows for {symbol}")
     return result
-
-
-# Keep raw OHLC for candle/VSA analysis. CafeF's GiaDieuChinh is
-            # retained separately and is not substituted for the traded close.
-            row = {
-                "date": date_key,
-                "open": as_float(item.get("GiaMoCua")),
-                "high": as_float(item.get("GiaCaoNhat")),
-                "low": as_float(item.get("GiaThapNhat")),
-                "close": as_float(item.get("GiaDongCua")),
-                "adjusted_close": as_float(item.get("GiaDieuChinh")),
-                "volume": as_float(item.get("KhoiLuongKhopLenh")),
-                "value": as_float(item.get("GiaTriKhopLenh")),
-                "negotiated_volume": as_float(item.get("KLThoaThuan")),
-                "negotiated_value": as_float(item.get("GtThoaThuan")),
-            }
-            # Skip records that cannot be used as OHLC candles.
-            if all(row[key] is not None for key in ("open", "high", "low", "close", "volume")):
-                all_rows.append(row)
-
-        print(
-            f"{symbol}: page {page}, received={len(rows)}, "
-            f"valid_total={len(all_rows)}"
-        )
-
-        if total_count is not None and page * PAGE_SIZE >= total_count:
-            break
-        if len(rows) < PAGE_SIZE:
-            break
-        time.sleep(0.5)
-
-    all_rows.sort(key=lambda row: row["date"])
-    if not all_rows:
-        raise RuntimeError(f"CafeF không trả về nến OHLCV hợp lệ cho {symbol}")
-    return all_rows
-
 
 
 def fetch_index_history(symbol, lookback_days, min_rows=1):
