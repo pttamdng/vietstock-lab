@@ -175,6 +175,21 @@ def needs_full_rebase(previous_rows, fresh_rows, factor_tolerance=0.005, gap_thr
     new = next((r for r in reversed(fresh_rows or []) if r.get("date")), None)
     if not old or not new:
         return False, "no comparable latest candle"
+    # Check adjacent sessions inside the fresh overlap too. This catches an
+    # ex-rights boundary even when the current snapshot already contains the
+    # event-day candle (so comparing only old-latest vs new-latest would miss it).
+    for label, series in (("stored", previous_rows or []), ("fresh", fresh_rows or [])):
+        tail = [r for r in series if r.get("date")][-15:]
+        for left, right in zip(tail, tail[1:]):
+            left_factor, right_factor = adjustment_factor(left), adjustment_factor(right)
+            if left_factor is None or right_factor is None:
+                continue
+            relative_change = abs(right_factor / left_factor - 1)
+            if relative_change >= factor_tolerance:
+                return True, (
+                    f"{label} adjustment factor step on {right.get('date')}: "
+                    f"{left_factor:.6f} -> {right_factor:.6f}"
+                )
     old_factor, new_factor = adjustment_factor(old), adjustment_factor(new)
     if old_factor is not None and new_factor is not None:
         relative_change = abs(new_factor / old_factor - 1)
