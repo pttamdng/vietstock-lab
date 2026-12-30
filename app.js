@@ -450,6 +450,7 @@ function updateWyckoffEventLedger(sym,analysis,m){
   if(event.symbol!==sym||event.status!=='WAITING')return;
   const later=rows.filter(x=>x.date>event.date&&!event.processedDates?.includes(x.date));
   later.forEach(bar=>{
+   if(event.status!=='WAITING')return;
    event.processedDates=event.processedDates||[];
    event.processedDates.push(bar.date);
    event.sessionsObserved=(event.sessionsObserved||0)+1;
