@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-31T00:42:16.906845+07:00",
+  "updated_at": "2027-01-01T00:54:54.048184+07:00",
   "source": "CafeF (stocks) + vn-market-data (indices)",
   "index_sources": {
     "VNINDEX": "vn-market-data (DNSE/Vietcap fallback)"
   },
   "timezone": "Asia/Ho_Chi_Minh",
-  "lookback_days": 1094,
+  "lookback_days": 1095,
   "lookback_mode": "full-history-plus-incremental-overlap",
   "refresh_mode": "full-rebase",
   "refreshed_stocks": [
@@ -27,7 +27,7 @@
     "DHC"
   ],
   "lookback_start": "2024-01-01",
-  "lookback_end": "2026-12-30",
+  "lookback_end": "2026-12-31",
   "stocks": {
     "PC1": [
       {
@@ -6303,6 +6303,18 @@
         "adjusted_close": 15.95,
         "volume": 390900.0,
         "value": 6.27,
+        "negotiated_volume": 0.0,
+        "negotiated_value": 0.0
+      },
+      {
+        "date": "2026-12-31",
+        "open": 15.9,
+        "high": 16.0,
+        "low": 15.7,
+        "close": 15.75,
+        "adjusted_close": 15.75,
+        "volume": 845800.0,
+        "value": 13.36,
         "negotiated_volume": 0.0,
         "negotiated_value": 0.0
       }
@@ -13663,6 +13675,18 @@
         "value": 171.94,
         "negotiated_volume": 22000.0,
         "negotiated_value": 1.07
+      },
+      {
+        "date": "2026-12-31",
+        "open": 44.5,
+        "high": 44.8,
+        "low": 44.0,
+        "close": 44.05,
+        "adjusted_close": 44.05,
+        "volume": 5816800.0,
+        "value": 258.07,
+        "negotiated_volume": 90200.0,
+        "negotiated_value": 4.15
       }
     ],
     "HPG": [
@@ -20661,6 +20685,18 @@
         "value": 178.68,
         "negotiated_volume": 1974600.0,
         "negotiated_value": 36.83
+      },
+      {
+        "date": "2026-12-31",
+        "open": 18.15,
+        "high": 18.3,
+        "low": 18.15,
+        "close": 18.2,
+        "adjusted_close": 18.2,
+        "volume": 9790400.0,
+        "value": 178.51,
+        "negotiated_volume": 0.0,
+        "negotiated_value": 0.0
       }
     ],
     "HDG": [
@@ -27297,6 +27333,18 @@
         "adjusted_close": 15.2,
         "volume": 916600.0,
         "value": 14.12,
+        "negotiated_volume": 0.0,
+        "negotiated_value": 0.0
+      },
+      {
+        "date": "2026-12-31",
+        "open": 15.2,
+        "high": 15.4,
+        "low": 14.9,
+        "close": 15.25,
+        "adjusted_close": 15.25,
+        "volume": 1212700.0,
+        "value": 18.49,
         "negotiated_volume": 0.0,
         "negotiated_value": 0.0
       }
@@ -36229,6 +36277,18 @@
         "value": 12.33,
         "negotiated_volume": 0.0,
         "negotiated_value": 0.0
+      },
+      {
+        "date": "2026-12-31",
+        "open": 16.95,
+        "high": 17.45,
+        "low": 16.55,
+        "close": 16.55,
+        "adjusted_close": 16.55,
+        "volume": 921500.0,
+        "value": 15.6,
+        "negotiated_volume": 0.0,
+        "negotiated_value": 0.0
       }
     ],
     "DHC": [
@@ -45159,6 +45219,18 @@
         "value": 11.88,
         "negotiated_volume": 670000.0,
         "negotiated_value": 20.17
+      },
+      {
+        "date": "2026-12-31",
+        "open": 30.4,
+        "high": 30.4,
+        "low": 29.15,
+        "close": 29.9,
+        "adjusted_close": 29.9,
+        "volume": 207900.0,
+        "value": 6.17,
+        "negotiated_volume": 0.0,
+        "negotiated_value": 0.0
       }
     ],
     "VIX": [
@@ -48459,6 +48531,18 @@
         "adjusted_close": 10.5,
         "volume": 14409700.0,
         "value": 153.17,
+        "negotiated_volume": 0.0,
+        "negotiated_value": 0.0
+      },
+      {
+        "date": "2026-12-31",
+        "open": 10.4,
+        "high": 10.6,
+        "low": 10.2,
+        "close": 10.2,
+        "adjusted_close": 10.2,
+        "volume": 31318100.0,
+        "value": 324.24,
         "negotiated_volume": 0.0,
         "negotiated_value": 0.0
       }
@@ -55097,6 +55181,18 @@
         "adjusted_close": 16.0,
         "volume": 612700.0,
         "value": 9.73,
+        "negotiated_volume": 0.0,
+        "negotiated_value": 0.0
+      },
+      {
+        "date": "2026-12-31",
+        "open": 15.8,
+        "high": 16.05,
+        "low": 15.8,
+        "close": 16.05,
+        "adjusted_close": 16.05,
+        "volume": 422400.0,
+        "value": 6.74,
         "negotiated_volume": 0.0,
         "negotiated_value": 0.0
       }
@@ -64005,6 +64101,18 @@
         "value": 107.33,
         "negotiated_volume": 1377020.0,
         "negotiated_value": 23.4
+      },
+      {
+        "date": "2026-12-31",
+        "open": 17.0,
+        "high": 17.2,
+        "low": 16.95,
+        "close": 17.0,
+        "adjusted_close": 17.0,
+        "volume": 7192700.0,
+        "value": 122.91,
+        "negotiated_volume": 1781200.0,
+        "negotiated_value": 30.75
       }
     ],
     "MWG": [
@@ -72911,6 +73019,18 @@
         "value": 58.75,
         "negotiated_volume": 70600.0,
         "negotiated_value": 4.69
+      },
+      {
+        "date": "2026-12-31",
+        "open": 65.3,
+        "high": 65.6,
+        "low": 64.2,
+        "close": 65.2,
+        "adjusted_close": 65.2,
+        "volume": 1230600.0,
+        "value": 80.19,
+        "negotiated_volume": 137800.0,
+        "negotiated_value": 9.41
       }
     ],
     "CTR": [
@@ -81815,6 +81935,18 @@
         "adjusted_close": 53.8,
         "volume": 88900.0,
         "value": 4.77,
+        "negotiated_volume": 0.0,
+        "negotiated_value": 0.0
+      },
+      {
+        "date": "2026-12-31",
+        "open": 53.6,
+        "high": 53.7,
+        "low": 52.2,
+        "close": 53.7,
+        "adjusted_close": 53.7,
+        "volume": 283800.0,
+        "value": 15.1,
         "negotiated_volume": 0.0,
         "negotiated_value": 0.0
       }
@@ -90723,6 +90855,18 @@
         "value": 8.63,
         "negotiated_volume": 0.0,
         "negotiated_value": 0.0
+      },
+      {
+        "date": "2026-12-31",
+        "open": 34.05,
+        "high": 34.4,
+        "low": 33.55,
+        "close": 34.35,
+        "adjusted_close": 34.35,
+        "volume": 546100.0,
+        "value": 18.63,
+        "negotiated_volume": 0.0,
+        "negotiated_value": 0.0
       }
     ]
   },
@@ -96679,6 +96823,14 @@
         "low": 1561.87,
         "close": 1574.46,
         "volume": 530299264.0
+      },
+      {
+        "date": "2026-12-31",
+        "open": 1574.92,
+        "high": 1585.0,
+        "low": 1574.03,
+        "close": 1579.95,
+        "volume": 631060288.0
       }
     ]
   },
