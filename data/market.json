@@ -1,11 +1,11 @@
 {
-  "updated_at": "2027-01-01T00:54:54.048184+07:00",
+  "updated_at": "2027-01-02T01:12:58.172990+07:00",
   "source": "CafeF (stocks) + vn-market-data (indices)",
   "index_sources": {
     "VNINDEX": "vn-market-data (DNSE/Vietcap fallback)"
   },
   "timezone": "Asia/Ho_Chi_Minh",
-  "lookback_days": 1095,
+  "lookback_days": 1096,
   "lookback_mode": "full-history-plus-incremental-overlap",
   "refresh_mode": "full-rebase",
   "refreshed_stocks": [
@@ -27,7 +27,7 @@
     "DHC"
   ],
   "lookback_start": "2024-01-01",
-  "lookback_end": "2026-12-31",
+  "lookback_end": "2027-01-01",
   "stocks": {
     "PC1": [
       {
